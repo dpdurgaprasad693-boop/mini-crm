@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mini-CRM — Staff Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --blue-900:#0d47a1; --blue-700:#1976d2; --red-900:#b71c1c;
+      --card:#ffffff; --muted:#6b7280; --radius:12px; --shadow-lg:0 12px 30px rgba(0,0,0,0.18);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:#111}
+    body{background:linear-gradient(180deg,var(--red-900),#9f1a1a);min-height:100vh;display:flex;flex-direction:column}
+    .navbar{background:var(--blue-900);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:40}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--blue-900);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,0.12)}
+    .brand-text{font-weight:800}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    main{flex:1;display:flex;flex-direction:column;min-height:0}
+    .page-wrap{width:100%;padding:18px 28px;flex:1;display:flex;flex-direction:column;gap:14px}
+    .full-card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 8px 26px rgba(0,0,0,0.12)}
+    .login-grid{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+    label{display:block;margin-bottom:6px;font-weight:700;color:#333}
+    input[type="email"],input[type="password"]{padding:10px;border-radius:8px;border:1px solid #e6e6e6;font-size:14px;width:100%}
+    .btn{background:var(--blue-900);color:#fff;padding:10px 14px;border-radius:10px;border:0;font-weight:800;cursor:pointer}
+    .btn.ghost{background:#fff;color:var(--blue-900);border:1px solid rgba(0,0,0,0.06)}
+    .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .search{padding:10px;border-radius:8px;border:1px solid #e6e6e6;min-width:220px}
+    .filter{padding:10px;border-radius:8px;border:1px solid #e6e6e6}
+    .leads-grid{display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
+    @media(min-width:960px){ .leads-grid{grid-template-columns:repeat(2,1fr)} }
+    .lead-card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 8px 20px rgba(0,0,0,0.06);display:flex;flex-direction:column;gap:10px;}
+    .lead-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .lead-left{display:flex;gap:12px;align-items:center}
+    .avatar{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--blue-900),var(--blue-700));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+    .lead-name{font-weight:800;font-size:16px}
+    .lead-meta{font-size:13px;color:var(--muted)}
+    .badge{padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+    .badge.New{background:rgba(13,71,161,0.08);color:var(--blue-900)}
+    .badge.Contacted{background:rgba(25,118,210,0.08);color:#1565c0}
+    .badge.Qualified{background:rgba(3,155,229,0.08);color:#0288d1}
+    .badge.Proposal{background:rgba(255,193,7,0.08);color:#b8860b}
+    .badge.Won{background:rgba(76,175,80,0.08);color:#2e7d32}
+    .badge.Lost{background:rgba(198,40,40,0.06);color:#c62828}
+    .lead-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .history{background:#fafafa;padding:10px;border-radius:8px;border:1px solid #f0f0f0;font-size:13px;color:#444}
+    .footer-note{color:#fff;opacity:0.95;font-size:13px}
+    .user-badge{background:rgba(255,255,255,0.12);padding:8px 10px;border-radius:10px;color:#fff;font-weight:700}
+    .small{font-size:13px;color:#666}
+  </style>
+</head>
+<body>
+  <header class="navbar" role="banner">
+    <div class="brand">
+      <div class="logo">CRM</div>
+      <div>
+        <div class="brand-text">Mini-CRM</div>
+        <div style="font-size:12px;opacity:0.9">Staff Dashboard</div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div id="userBadge" class="user-badge" style="display:none"></div>
+      <button id="logoutNav" class="btn ghost" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-wrap">
+
+      <!-- Login panel -->
+      <section id="loginSection" class="full-card" aria-labelledby="loginTitle">
+        <h2 id="loginTitle" style="margin:0 0 8px">Staff Sign-in</h2>
+
+        <div class="login-grid">
+          <div style="flex:1;min-width:220px">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" placeholder="staff@example.com" autocomplete="username" />
+          </div>
+
+          <div style="flex:1;min-width:220px">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" />
+          </div>
+
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <button id="loginBtn" class="btn">Login</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="mainSection" style="display:none;flex-direction:column;gap:12px">
+        <div class="full-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div class="controls" style="flex:1">
+            <input id="search" class="search" placeholder="Search by name, email, company" />
+            <select id="stageFilter" class="filter">
+              <option value="">All stages</option><option>New</option><option>Contacted</option><option>Qualified</option><option>Proposal</option><option>Won</option><option>Lost</option>
+            </select>
+            <button id="refreshBtn" class="btn">Refresh</button>
+            <button id="exportBtn" class="btn ghost">Export CSV</button>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="small" id="lastSync" style="color:#333">Last sync: —</div>
+          </div>
+        </div>
+
+        <div id="leadsGrid" class="leads-grid"></div>
+      </section>
+
+      <div class="footer-note">Mini-CRM — responsive full-width staff dashboard.</div>
+    </div>
+  </main>
+
+  <!-- Firebase SDKs (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+  <script>
+    /* Firebase Console  */
+    const firebaseConfig = {
+    apiKey: "AIzaSyAxLrjor2DPRgUrXDJcGDY9tixap_LmD04",
+    authDomain: "mini-crm-web.firebaseapp.com",
+    projectId: "mini-crm-web",
+    storageBucket: "mini-crm-web.appspot.com",
+    messagingSenderId: "521548662694",
+    appId: "1:521548662694:web:5fe99921247fae644c7167"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const leadsCol = db.collection('leads');
+
+    // UI elements
+    const loginSection = document.getElementById('loginSection');
+    const mainSection = document.getElementById('mainSection');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPass = document.getElementById('loginPass');
+    const logoutNav = document.getElementById('logoutNav');
+    const userBadge = document.getElementById('userBadge');
+
+    const searchEl = document.getElementById('search');
+    const stageFilter = document.getElementById('stageFilter');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const leadsGrid = document.getElementById('leadsGrid');
+    const lastSync = document.getElementById('lastSync');
+
+    // State
+    let unsubscribe = null;
+    let cachedDocs = [];
+
+    // Utility functions
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function getInitials(s){ const p = String(s||'').trim().split(/\s+/).filter(Boolean); if(p.length===0) return 'NA'; if(p.length===1) return p[0].slice(0,2).toUpperCase(); return (p[0][0]+p[1][0]).toUpperCase(); }
+    function fmtTs(t){ try{return new Date(Number(t)).toLocaleString(); } catch(e){ return ''; } }
+
+    // Auth watcher — shows/hides UI and attaches/detaches listener
+    auth.onAuthStateChanged(user => {
+      if(user){
+        loginSection.style.display = 'none';
+        mainSection.style.display = 'flex';
+        logoutNav.style.display = '';
+        userBadge.style.display = '';
+        userBadge.textContent = user.email;
+        startRealtime();
+      } else {
+        loginSection.style.display = '';
+        mainSection.style.display = 'none';
+        logoutNav.style.display = 'none';
+        userBadge.style.display = 'none';
+        userBadge.textContent = '';
+        if(typeof unsubscribe === 'function'){ try{ unsubscribe(); } catch(e){} unsubscribe = null; }
+        leadsGrid.innerHTML = '';
+        lastSync.textContent = 'Last sync: —';
+      }
+    });
+
+    // Login
+    loginBtn.addEventListener('click', async () => {
+      const email = (loginEmail.value || '').trim();
+      const password = loginPass.value || '';
+      if(!email || !password){ alert('Enter email and password'); return; }
+      loginBtn.disabled = true;
+      try{
+        await auth.signInWithEmailAndPassword(email, password);
+        // onAuthStateChanged will handle UI
+      }catch(err){
+        console.error('Login error', err);
+        alert('Login failed: ' + (err.message || err));
+      }finally{
+        loginBtn.disabled = false;
+      }
+    });
+
+    // Logout
+    logoutNav.addEventListener('click', async () => {
+      try{
+        await auth.signOut();
+      }catch(err){
+        console.error('Sign out error', err);
+        alert('Logout failed');
+      }
+    });
+
+    // Realtime listener (only for authenticated users)
+    function startRealtime(){
+      if(typeof unsubscribe === 'function'){ try{ unsubscribe(); } catch(e){} unsubscribe = null; }
+      unsubscribe = leadsCol.orderBy('created_at','desc').onSnapshot(snap => {
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cachedDocs = docs;
+        renderDocs(docs);
+        lastSync.textContent = 'Last sync: ' + new Date().toLocaleString();
+      }, err => {
+        console.error('Realtime error', err);
+        alert('Realtime connection error — see console.');
+      });
+    }
+
+    // Filter / refresh bindings
+    refreshBtn.addEventListener('click', ()=> { if(auth.currentUser) startRealtime(); });
+    searchEl.addEventListener('input', ()=> { if(cachedDocs) renderDocs(cachedDocs); });
+    stageFilter.addEventListener('change', ()=> { if(cachedDocs) renderDocs(cachedDocs); });
+
+    // Render leads
+    function renderDocs(docs){
+      const q = (searchEl.value || '').toLowerCase().trim();
+      const stageSel = stageFilter.value;
+      const filtered = docs.filter(d => {
+        if(stageSel && d.stage !== stageSel) return false;
+        if(!q) return true;
+        const hay = `${d.name||''} ${d.email||''} ${d.company||''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      leadsGrid.innerHTML = '';
+      if(filtered.length === 0){
+        const empty = document.createElement('div'); empty.className = 'full-card'; empty.textContent = 'No leads found for current filter.'; leadsGrid.appendChild(empty); return;
+      }
+
+      filtered.forEach(d => {
+        const card = document.createElement('article'); card.className = 'lead-card';
+        card.innerHTML = `
+          <div class="lead-top">
+            <div class="lead-left">
+              <div class="avatar">${escapeHtml(getInitials(d.name || d.email || 'NA'))}</div>
+              <div>
+                <div class="lead-name">${escapeHtml(d.name || '(no name)')}</div>
+                <div class="lead-meta">${escapeHtml(d.company || '')} · ${escapeHtml(d.email || '')} · ${escapeHtml(d.phone || '')}</div>
+                <div style="margin-top:8px;color:#444">${escapeHtml(d.notes || '')}</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge ${escapeHtml(d.stage || 'New')}">${escapeHtml(d.stage || 'New')}</div>
+              <div class="small" style="margin-top:8px">Created: ${fmtTs(d.created_at)}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div class="small">Estimated: <strong>₹ ${Number(d.estimated_value || 0).toLocaleString()}</strong></div>
+            <div class="lead-actions">
+              ${stageButtons(d.stage)}
+              <button data-act="assign" class="btn ghost">Assign</button>
+              <button data-act="note" class="btn ghost">Add note</button>
+              <button data-act="edit" class="btn ghost">Edit value</button>
+            </div>
+          </div>
+
+          <div class="history" style="margin-top:10px">
+            <div style="font-weight:700;margin-bottom:6px">History</div>
+            ${renderHistory(d.history)}
+          </div>
+        `;
+
+        // auth-protected actions
+        card.querySelectorAll('[data-act]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if(!auth.currentUser){ alert('Sign in to perform actions'); return; }
+            const act = btn.getAttribute('data-act');
+            if(act === 'assign'){
+              const owner = prompt('Assign to (email or name):', auth.currentUser.email || '');
+              if(owner) await pushHistory(d.id, 'assigned', `Assigned to ${owner}`);
+            }
+            if(act === 'note'){
+              const note = prompt('Internal note:');
+              if(note) await pushHistory(d.id, 'note', note);
+            }
+            if(act === 'edit'){
+              const v = prompt('Estimated value (numeric):', String(Number(d.estimated_value || 0)));
+              if(v !== null){
+                const n = Number(v);
+                if(isNaN(n) || n < 0){ alert('Provide a valid non-negative number'); return; }
+                await updateValue(d.id, n);
+              }
+            }
+          });
+        });
+
+        card.querySelectorAll('[data-stage]').forEach(b => {
+          b.addEventListener('click', async () => {
+            if(!auth.currentUser){ alert('Sign in to perform actions'); return; }
+            const newStage = b.getAttribute('data-stage');
+            await setStage(d.id, newStage);
+          });
+        });
+
+        leadsGrid.appendChild(card);
+      });
+    }
+
+    function stageButtons(current){
+      const stages = ['New','Contacted','Qualified','Proposal','Won','Lost'];
+      return stages.map(s => `<button data-stage="${s}" style="${s===current? 'background:var(--blue-900);color:#fff;padding:8px;border-radius:8px;border:0;':'background:#fff;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)'}">${s}</button>`).join('');
+    }
+
+    function renderHistory(hist){
+      if(!hist || !Array.isArray(hist) || hist.length === 0) return '<div class="small">No history</div>';
+      return hist.slice().reverse().map(h => `<div style="margin-bottom:6px"><strong>${escapeHtml(h.stage)}</strong> — ${fmtTs(h.at)}<div style="font-size:13px;color:#555">${escapeHtml(h.by||'')} ${h.note? '· ' + escapeHtml(h.note): ''}</div></div>`).join('');
+    }
+
+    // Firestore updates (protected by rules; history uses auth.currentUser.email)
+    async function setStage(id, stage){
+      if(!auth.currentUser){ alert('Sign in required'); return; }
+      try{
+        const now = Date.now();
+        await leadsCol.doc(id).update({
+          stage, updated_at: now,
+          history: firebase.firestore.FieldValue.arrayUnion({stage, by: auth.currentUser.email || 'staff', at: now, note: 'Stage updated by staff'})
+        });
+      }catch(e){ console.error(e); alert('Failed to update stage'); }
+    }
+    async function pushHistory(id, stage, note){
+      if(!auth.currentUser){ alert('Sign in required'); return; }
+      try{
+        const now = Date.now();
+        await leadsCol.doc(id).update({
+          updated_at: now,
+          history: firebase.firestore.FieldValue.arrayUnion({stage, by: auth.currentUser.email || 'staff', at: now, note})
+        });
+      }catch(e){ console.error(e); alert('Failed to write history'); }
+    }
+    async function updateValue(id, value){
+      if(!auth.currentUser){ alert('Sign in required'); return; }
+      try{
+        const now = Date.now();
+        await leadsCol.doc(id).update({
+          estimated_value: value, updated_at: now,
+          history: firebase.firestore.FieldValue.arrayUnion({stage:'value-update', by: auth.currentUser.email || 'staff', at: now, note: `Value set to ${value}`})
+        });
+      }catch(e){ console.error(e); alert('Failed to update value'); }
+    }
+
+    // Export CSV
+    exportBtn.addEventListener('click', () => {
+      if(!cachedDocs || cachedDocs.length === 0){ alert('No records to export'); return; }
+      const rows = cachedDocs.map(d => ({
+        id: d.id, name: d.name||'', email: d.email||'', phone: d.phone||'', company: d.company||'', stage: d.stage||'', estimated_value: d.estimated_value||0, source: d.source||'', created_at: d.created_at||'', updated_at: d.updated_at||''
+      }));
+      const csv = toCsv(rows);
+      downloadCsv(csv, 'leads_export.csv');
+    });
+
+    function toCsv(arr){
+      if(!arr.length) return '';
+      const keys = Object.keys(arr[0]);
+      const lines = [keys.join(',')];
+      arr.forEach(o => lines.push(keys.map(k => `"${String(o[k]||'').replace(/"/g,'""')}"`).join(',')));
+      return lines.join('\n');
+    }
+    function downloadCsv(csv, name){
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+    }
+
+    // Cleanup on unload
+    window.addEventListener('beforeunload', ()=> { if(typeof unsubscribe === 'function') try{ unsubscribe(); }catch(e){} });
+
+  </script>
+</body>
+</html>

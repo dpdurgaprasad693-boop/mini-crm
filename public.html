@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mini-CRM — Public Lead Capture</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* Theme: red background, blue buttons */
+    :root{
+      --bg-red: #b71c1c;
+      --card-bg: #ffffff;
+      --btn-blue: #0d47a1;
+      --btn-blue-2: #1976d2;
+      --muted: #666;
+      --success: #2e7d32;
+      --danger: #c62828;
+      --radius: 12px;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      background: var(--bg-red);
+      color: #fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+    }
+    .container{
+      width:100%;
+      max-width:920px;
+      background: linear-gradient(180deg,#c62828,#b71c1c);
+      padding:28px;
+      border-radius:16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+    h1{margin:0 0 8px;font-size:1.6rem;letter-spacing:0.2px}
+    p.lead{margin:0 0 18px;color:rgba(255,255,255,0.95)}
+    .card{
+      background: var(--card-bg);
+      color:#111;
+      padding:18px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    form .row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    textarea{min-height:96px;resize:vertical}
+    .col{flex:1;min-width:180px}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    button.btn{
+      background:var(--btn-blue);
+      color:#fff;
+      border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;
+      box-shadow:0 6px 12px rgba(13,71,161,0.18);
+    }
+    button.btn:hover{background:var(--btn-blue-2)}
+    .secondary{background:transparent;border:2px solid rgba(0,0,0,0.06);color:var(--btn-blue);font-weight:700}
+    .note{font-size:13px;color:var(--muted);margin-top:8px}
+    .msg{padding:10px;border-radius:8px;margin-top:12px}
+    .msg.success{background:rgba(46,125,50,0.12);color:var(--success);border:1px solid rgba(46,125,50,0.18)}
+    .msg.error{background:rgba(198,40,40,0.08);color:var(--danger);border:1px solid rgba(198,40,40,0.12)}
+    .small{font-size:13px;color:#444}
+    footer{margin-top:12px;color:rgba(255,255,255,0.9);font-size:13px}
+    @media (max-width:700px){
+      .row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>Demo Mini-CRM — Lead Capture</h1>
+    <p class="lead">Quick lead capture form. Submits to the shared Firestore <code>leads</code> collection. This page is public.</p>
+
+    <div class="card" aria-labelledby="form-title">
+      <h2 id="form-title" style="margin-top:0">Create a Lead</h2>
+
+      <form id="leadForm" novalidate>
+        <div class="row">
+          <div class="col">
+            <label for="name">Full name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" required placeholder="Jane Doe" />
+          </div>
+          <div class="col">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" required placeholder="jane@example.com" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" placeholder="+91-98xxxxxxx" />
+          </div>
+          <div class="col">
+            <label for="company">Company</label>
+            <input id="company" name="company" type="text" placeholder="Company name" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="source">Source</label>
+            <select id="source" name="source">
+              <option value="Website">Website</option>
+              <option value="Referral">Referral</option>
+              <option value="Email">Email</option>
+              <option value="Trade Show">Trade Show</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col">
+            <label for="value">Estimated value (numeric)</label>
+            <input id="value" name="value" type="number" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" placeholder="Customer comments or requirements (optional)"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn">Submit Lead</button>
+          <button type="button" id="demoBtn" class="secondary">Fill demo data</button>
+          <div style="flex:1"></div>
+        </div>
+
+        <div id="feedback" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <footer>
+      <div>After submission you may open the staff dashboard (staff.html) to see the lead appear instantly.</div>
+    </footer>
+  </div>
+
+  <!-- Firebase SDKs (compat libs for simple usage) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    /* Firebase configuration:
+     * This block inside the HTML file (required for client-side use). */
+     
+    const firebaseConfig = {
+      apiKey: "AIzaSyAXLrjro2DRpURxDJcD9Ytixap_LmD04",
+      authDomain: "mini-crm-web.firebaseapp.com",
+      projectId: "mini-crm-web",
+      storageBucket: "mini-crm-web.appspot.com",
+      messagingSenderId: "521548662694",
+      appId: "1:521548662694:web:5fe99921247fae44c7167"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const leadsCol = db.collection('leads');
+
+    console.log('Firebase initialized, apps:', firebase.apps.length);
+
+    // Helper: show messages
+    const feedbackEl = document.getElementById('feedback');
+    function showMessage(msg, type='success'){
+      feedbackEl.innerHTML = `<div class="msg ${type}">${msg}</div>`;
+      setTimeout(()=> { feedbackEl.innerHTML = ''; }, 6000);
+    }
+
+    // Form handling
+    const form = document.getElementById('leadForm');
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      const name = (document.getElementById('name').value || '').trim();
+      const email = (document.getElementById('email').value || '').trim();
+      const phone = (document.getElementById('phone').value || '').trim();
+      const company = (document.getElementById('company').value || '').trim();
+      const source = document.getElementById('source').value;
+      const estimated_value = Number(document.getElementById('value').value) || 0;
+      const notes = (document.getElementById('notes').value || '').trim();
+
+      // Validation
+      if(!name){ showMessage('Name is required','error'); return; }
+      if(!email || !/^\S+@\S+\.\S+$/.test(email)){ showMessage('Valid email required','error'); return; }
+      if(estimated_value < 0){ showMessage('Estimated value cannot be negative','error'); return; }
+
+      const now = Date.now();
+      const doc = {
+        name, email, phone, company, source,
+        estimated_value,
+        notes,
+        stage: 'New',
+        assigned_to: null,
+        created_at: now,
+        updated_at: now,
+        history: [
+          {stage:'New', by:'public', at: now, note: 'Created via public form'}
+        ]
+      };
+
+      try{
+        await leadsCol.add(doc);
+        showMessage('Lead submitted successfully — thank you!', 'success');
+        form.reset();
+      }catch(err){
+        console.error('Error writing lead', err);
+        showMessage('An error occurred while submitting. See console for details.','error');
+      }
+    });
+
+    // Demo fill button - convenience during testing
+    document.getElementById('demoBtn').addEventListener('click', ()=>{
+      document.getElementById('name').value = 'Test Lead';
+      document.getElementById('email').value = `lead+${Math.floor(Math.random()*10000)}@example.com`;
+      document.getElementById('phone').value = '+91-9876543210';
+      document.getElementById('company').value = 'DemoCorp';
+      document.getElementById('source').value = 'Website';
+      document.getElementById('value').value = (Math.floor(Math.random()*10000)+100);
+      document.getElementById('notes').value = 'Demo lead created for testing real-time integration.';
+    });
+  </script>
+</body>
+</html>
